@@ -8,6 +8,7 @@ import 'package:memo/main.dart';
 import 'package:memo/services/gemini_study_service.dart';
 import 'package:memo/services/slide_document_parser.dart';
 import 'package:memo/services/studysnap_storage.dart';
+import 'package:memo/theme/app_theme.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +21,15 @@ class FakePathProviderPlatform extends Fake
 
   @override
   Future<String?> getTemporaryPath() async => '.';
+}
+
+/// Membuka langsung MainShellScreen (5 tab) tanpa melewati Splash,
+/// Welcome & Login, supaya tes fitur inti tidak bergantung pada alur onboarding.
+Widget buildMainShellApp() {
+  return MaterialApp(
+    theme: StudySnapTheme.lightTheme(),
+    home: const MainShellScreen(),
+  );
 }
 
 void main() {
@@ -67,7 +77,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.runAsync(() async {
-      await tester.pumpWidget(const StudySnapApp());
+      await tester.pumpWidget(buildMainShellApp());
       await Future.delayed(const Duration(milliseconds: 250));
       await tester.pump(const Duration(milliseconds: 100));
     });
@@ -125,7 +135,7 @@ void main() {
   testWidgets('4. Compact viewport (800x600) has zero layout overflow across tabs',
       (WidgetTester tester) async {
     await tester.runAsync(() async {
-      await tester.pumpWidget(const StudySnapApp());
+      await tester.pumpWidget(buildMainShellApp());
       await Future.delayed(const Duration(milliseconds: 250));
       await tester.pump(const Duration(milliseconds: 100));
     });
@@ -150,7 +160,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.runAsync(() async {
-      await tester.pumpWidget(const StudySnapApp());
+      await tester.pumpWidget(buildMainShellApp());
       await Future.delayed(const Duration(milliseconds: 250));
       await tester.pump(const Duration(milliseconds: 100));
     });
@@ -293,5 +303,44 @@ void main() {
     );
     expect(parsedPdf.extension, 'pdf');
     expect(parsedPdf.extractedText, contains('Paging adalah teknik membagi memori'));
+  });
+
+  testWidgets('8. Startup flow: Splash -> Welcome -> Login -> Home',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const StudySnapApp());
+
+    // Splash screen tampil lalu otomatis pindah setelah 2 detik
+    expect(find.text('Your Smart Study Companion'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 1));
+
+    // Welcome slide 1 -> slide 2
+    expect(find.text('Selanjutnya'), findsOneWidget);
+    await tester.tap(find.text('Selanjutnya'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Daftar Sekarang!'), findsOneWidget);
+    expect(find.text('Sudah punya akun? '), findsOneWidget);
+
+    // "Masuk" membuka AuthScreen pada tab Login
+    await tester.tap(find.text('Masuk'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Welcome to StudySnap!'), findsOneWidget);
+    expect(find.text('Masukkan password'), findsOneWidget);
+
+    // Tombol "Masuk" di form login membuka MainShellScreen
+    await tester.runAsync(() async {
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Masuk'));
+      await tester.pump();
+      await Future.delayed(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(seconds: 1));
+    });
+    expect(find.byType(MainShellScreen), findsOneWidget);
   });
 }
