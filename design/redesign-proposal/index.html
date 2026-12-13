@@ -37,7 +37,13 @@ nav.list button{display:flex;align-items:center;gap:10px;text-align:left;border:
 nav.list button:hover{background:var(--pg-card)}
 nav.list button[aria-current=true]{background:var(--pg-card);box-shadow:inset 3px 0 0 var(--pri)}
 nav.list small{color:var(--pg-mut);font-weight:500;display:block;font-size:12px}
-.stage{flex:0 1 auto;display:flex;justify-content:center;margin:0 auto}
+.stage{flex:0 1 auto;display:flex;flex-wrap:wrap;gap:28px;justify-content:center;margin:0 auto}
+.pf{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pf figcaption{font-weight:800;font-size:17px;display:flex;gap:8px;align-items:baseline}
+.pf figcaption small{font-weight:500;font-size:13px;color:var(--pg-mut)}
+.pf.old{display:none}body.m-cmp .pf.old{display:flex}
+body:not(.m-cmp) .pf figcaption{display:none}
+.old .scr img{width:100%;height:100%;object-fit:cover;display:block}
 .notes{flex:1 1 320px;max-width:420px;background:var(--pg-card);border-radius:20px;padding:20px 22px;border:1px solid var(--pg-line)}
 .notes h3{font-size:22px;margin:2px 0 4px;line-height:1.2}
 .notes .lead{color:var(--pg-mut);margin:0 0 14px}
@@ -58,6 +64,7 @@ nav.list small{color:var(--pg-mut);font-weight:500;display:block;font-size:12px}
 .screen.on{display:flex}
 .body{flex:1;min-height:0;overflow-y:auto;padding:52px 20px 24px;scrollbar-width:none}
 .body::-webkit-scrollbar{display:none}
+@media(max-width:1100px){nav.list{flex-direction:row;flex-wrap:wrap;max-width:none;flex-basis:100%}nav.list h2,nav.list small{display:none}nav.list button{background:var(--pg-card)}nav.list button[aria-current=true]{box-shadow:inset 0 -3px 0 var(--pri)}}
 @media(max-width:430px){.phone{zoom:.86}.wrap{padding:12px}}
 /* app components */
 .row{display:flex;align-items:center;gap:10px}
@@ -206,12 +213,13 @@ body.m-grid .stage,body.m-sys .stage,body.m-grid nav.list,body.m-sys nav.list{di
 @media(prefers-reduced-motion:reduce){.flip .in{transition:none}}
 </style>
 </head>
-<body>
+<body class="m-cmp">
 <header class="top">
   <img src="assets/studysnap_wordmark.png" alt="StudySnap">
   <div><h1>Usulan redesign aplikasi</h1><p>Prototipe yang bisa diklik · Kelompok 12 · Mobile Computing</p></div>
   <div class="modes" role="group" aria-label="Tampilan">
-    <button data-mode="proto" aria-pressed="true">Prototipe</button>
+    <button data-mode="cmp" aria-pressed="true">Sebelum vs sesudah</button>
+    <button data-mode="proto" aria-pressed="false">Prototipe</button>
     <button data-mode="grid" aria-pressed="false">Semua layar</button>
     <button data-mode="sys" aria-pressed="false">Sistem desain</button>
   </div>
@@ -221,6 +229,8 @@ body.m-grid .stage,body.m-sys .stage,body.m-grid nav.list,body.m-sys nav.list{di
   <nav class="list" aria-label="Daftar layar" id="navlist"></nav>
 
   <div class="stage">
+  <figure class="pf old"><figcaption>Sekarang<small>aplikasi saat ini</small></figcaption><div class="phone"><div class="scr"><img id="before-img" src="before/welcome.jpg" alt=""></div></div></figure>
+  <figure class="pf"><figcaption>Usulan<small>bisa diklik</small></figcaption>
   <div class="phone"><div class="scr" id="scr">
 
   <!-- WELCOME -->
@@ -472,6 +482,7 @@ body.m-grid .stage,body.m-sys .stage,body.m-grid nav.list,body.m-sys nav.list{di
   </section>
 
   </div></div>
+  </figure>
   </div>
 
   <div class="grid" id="grid" aria-label="Semua layar"></div>
@@ -548,22 +559,22 @@ const CARDS=[
 
 /* ---------- notes (sebelum / sesudah) ---------- */
 const N={
- welcome:{t:'Selamat datang',l:'Layar pertama yang dilihat pengguna baru.',b:['Beberapa halaman onboarding dengan tombol "Selanjutnya".','Bahasa campur: "Your Study Companion" di antara teks Indonesia.'],a:['Satu layar: maskot besar, satu kalimat janji, tiga langkah (Jepret → Latihan → Siap ujian).','Satu tombol utama "Mulai belajar" dan satu tautan "Masuk".','Seluruh teks dalam bahasa Indonesia.'],w:'Pengguna baru harus paham manfaat aplikasi dalam lima detik. Satu janji yang jelas lebih kuat dari beberapa slide yang dilewati.'},
- login:{t:'Masuk / Daftar',l:'Satu layar untuk dua alur.',b:['Judul "Welcome to StudySnap!" berbahasa Inggris.','Field hanya mengandalkan placeholder.'],a:['Tab Masuk/Daftar; field nama muncul hanya saat Daftar.','Label selalu terlihat di atas field, tinggi field 52 px.','Tombol "Coba mode demo" untuk dosen/penguji tanpa akun.'],w:'Placeholder hilang saat mengetik, sehingga label permanen lebih aksesibel. Mode demo mempercepat presentasi di kelas.'},
- home:{t:'Beranda',l:'Dari dashboard penuh kartu menjadi "apa yang harus dipelajari sekarang".',b:['Banyak kartu dengan bobot visual sama: pengingat, kesiapan, hero scan, daftar matkul.','Navigasi bawah berbahasa Inggris: Home, Camera Scan, Quiz Arena.'],a:['Kartu utama "Rencana hari ini": hitung mundur ujian + dua langkah konkret + satu tombol "Mulai sesi".','Kesiapan 78% dan kartu jatuh tempo jadi ringkasan kecil di bawahnya.','Mata kuliah memakai label status berteks ("Perlu review" / "Siap ujian"), bukan warna saja.','Scan pindah ke tombol tengah navigasi: selalu satu ketukan dari mana saja.'],w:'Mahasiswa H-3 ujian tidak perlu membaca dashboard; mereka perlu satu langkah berikutnya. Hierarki 1-2-3 membuat itu jelas.'},
- hub:{t:'Detail mata kuliah (sheet)',l:'Muncul saat kartu mata kuliah diketuk.',b:['Poin kunci, cheat sheet, PodStudy, dan tombol aksi bertumpuk dalam satu daftar panjang.'],a:['Header: skor, status, jumlah slide, terakhir dipelajari.','Tiga aksi utama sejajar di atas: Kuis, Kartu, Tanya AI.','Poin kunci bernomor; cheat sheet bisa dibuka-tutup dengan tombol Salin dan PodStudy.'],w:'Aksi yang paling sering dipakai ada di atas jempol; konten panjang dilipat agar sheet tidak terasa berat.'},
- scan:{t:'Scan materi',l:'Kamera, galeri, file, atau teks dalam satu tempat.',b:['Status teknis tampil ke pengguna: "Zero-OCR Aktif", "FLUTTER_TEST", pesan error panjang.','Empat sumber input sebagai tombol dengan bobot sama.'],a:['Viewfinder dengan sudut deteksi slide dan petunjuk singkat.','Sumber input sebagai chip; Kamera aktif secara default.','Setelah jepret: panel hasil dengan judul terdeteksi, pilihan mata kuliah, 4 poin kunci, lalu "Buat 5 soal".'],w:'Pengguna tidak perlu tahu cara kerja OCR; mereka perlu yakin slide terbaca dengan benar sebelum soal dibuat.'},
- quiz:{t:'Kuis',l:'Satu soal per layar, umpan balik langsung.',b:['Label "ACTIVE RECALL" dan pesan motivasi berubah-ubah.','Benar/salah dibedakan terutama lewat warna hijau/merah.'],a:['Progress bersegmen: tiap soal yang sudah dijawab terlihat benar atau salah.','Opsi berhuruf A–D, area sentuh 60 px.','Umpan balik memakai ikon + teks ("Benar" / "Jawabanmu") dan warna teal/oranye.','Pembahasan dalam kartu dengan tombol "Bacakan".'],w:'Sekitar 1 dari 12 laki-laki buta warna merah-hijau. Ikon + teks + pasangan teal/oranye tetap terbaca untuk semua.'},
- result:{t:'Hasil & peta pemahaman',l:'Hasil kuis langsung mengarah ke tindakan berikutnya.',b:['Skor akhir, "Peta Diagnostik Pemahaman", lalu tiga tombol setara.'],a:['Skor besar + jumlah jawaban benar.','Peta pemahaman per topik dengan label "Kuat" / "Perlu review".','Rekomendasi konkret dari topik yang salah.','Satu tombol utama (Flashcards) dan dua tombol sekunder.'],w:'Skor saja tidak membantu belajar; yang membantu adalah "bagian mana yang harus diulang, dan caranya".'},
- cards:{t:'Flashcards Leitner',l:'Sistem Leitner dibuat terlihat.',b:['Filter "Box 1–5" berupa chip tanpa penjelasan.','Tombol Belum Paham / Sudah Ingat / Sangat Mahir tanpa info efeknya.'],a:['Tangga 5 kotak dengan jumlah kartu, bisa diketuk untuk menyaring.','Kartu besar yang bisa dibalik; analogi tampil di sisi jawaban.','Tombol penilaian menyebut efeknya ("ulang besok · Box 1", "naik 1 box").','Tombol penilaian baru aktif setelah kartu dibalik.'],w:'Pengguna lebih percaya pada sistem ketika mengerti kenapa kartu berpindah. Mengaktifkan tombol setelah membalik mendorong benar-benar mengingat dulu.'},
- ask:{t:'Tanya slide (tutor AI)',l:'Sheet chat yang terikat pada materi.',b:['Judul "Ask My Slide • AI Tutor" (Inggris).','Tidak jelas slide mana yang sedang dibaca AI.'],a:['Chip konteks: "Membaca: Paxos & Konsensus · 6 slide".','Saran pertanyaan sebagai chip yang bisa digeser.','Setiap jawaban AI punya tombol "Dengarkan".','Input teks + mic + kirim dengan area sentuh 48 px.'],w:'Menampilkan konteks membuat jawaban AI lebih bisa dipercaya dan menjelaskan kenapa jawabannya spesifik.'},
- profile:{t:'Profil & pengaturan',l:'Dikelompokkan berdasarkan seberapa sering dipakai.',b:['Satu daftar panjang "Profil & Pengaturan AI": statistik, mesin AI, API key, utilitas, reset demo.'],a:['Profil + 3 angka ringkas di atas.','Alat belajar (Cheat sheet, PodStudy, Pomodoro) sebelum pengaturan teknis.','Mesin AI sebagai dua pilihan radio dengan penjelasan singkat; API key di balik "Ubah key".','Reset demo dan Keluar di grup terakhir.'],w:'Fitur belajar dipakai tiap hari; API key hanya sekali. Urutan mengikuti frekuensi.'}
+ welcome:{t:'Selamat datang',l:'Layar pertama yang dilihat pengguna baru.',b:['Dua halaman onboarding: halaman pertama hanya logo dan "Your Study Companion" (bahasa Inggris).','Manfaat aplikasi baru dijelaskan di halaman kedua, dalam paragraf panjang.'],a:['Satu layar: maskot, satu kalimat janji, dan tiga langkah (Jepret → Latihan → Siap ujian).','Satu tombol utama "Mulai belajar" dan satu tautan "Masuk".','Seluruh teks dalam bahasa Indonesia.'],w:'Pengguna baru harus paham manfaat aplikasi dalam lima detik, tanpa harus melewati satu halaman dulu.'},
+ login:{t:'Masuk / Daftar',l:'Satu layar untuk dua alur.',b:['Judul "Welcome to StudySnap!" dan tab "Login" berbahasa Inggris, padahal tombolnya "Masuk".','Belum ada "Lupa password?" atau jalan pintas untuk mencoba aplikasi.','Separuh bawah layar kosong.'],a:['Judul dan tab Masuk/Daftar dalam bahasa Indonesia; field nama hanya muncul saat Daftar.','Tautan "Lupa password?".','Tombol "Coba mode demo" untuk dosen/penguji tanpa akun.'],w:'Satu bahasa membuat aplikasi terasa lebih rapi. Mode demo mempercepat presentasi di kelas.'},
+ home:{t:'Beranda',l:'Dari "apa saja yang ada" menjadi "apa yang harus dipelajari sekarang".',b:['Kartu terbesar adalah "Jepret Slide Kuliah", padahal mahasiswa H-3 ujian lebih butuh tahu apa yang harus diulang.','Kesiapan tertulis 77% di Beranda tetapi 81% di Profil.','Label status kurang jelas: skor 68 diberi "Baru dipelajari", bukan "Perlu review".','Navigasi bawah berbahasa Inggris: Home, Camera Scan, Quiz Arena, Profile.'],a:['Kartu utama "Rencana hari ini": hitung mundur ujian, dua langkah konkret, satu tombol "Mulai sesi".','Kesiapan dan jumlah kartu jatuh tempo jadi ringkasan kecil di bawahnya.','Status mata kuliah berdasarkan skor ("Perlu review" di bawah 75).','Scan jadi tombol tengah navigasi, jadi tetap satu ketukan dari mana saja.'],w:'Hierarki 1-2-3 (tindakan, ringkasan, detail) menjawab pertanyaan utama mahasiswa: "belajar apa hari ini?"'},
+ hub:{t:'Detail mata kuliah (sheet)',l:'Muncul saat kartu mata kuliah diketuk.',b:['Tombol hapus merah ada di header, mudah tertekan tanpa sengaja.','Header tidak menampilkan skor atau status.','Empat tombol aksi dengan warna berbeda-beda di bagian bawah.'],a:['Header berisi skor, status, jumlah slide, dan kapan terakhir dipelajari.','Tiga aksi utama di atas dengan gaya yang sama: Kuis, Kartu, Tanya AI.','Poin kunci bernomor; cheat sheet dibuka-tutup di sheet yang sama, dengan Salin dan PodStudy.','Hapus materi dipindah ke menu tambahan.'],w:'Aksi yang sering dipakai ada di atas; aksi yang merusak data dijauhkan dari jempol.'},
+ scan:{t:'Scan materi',l:'Kamera, galeri, file, atau teks dalam satu tempat.',b:['Dasarnya sudah baik: viewfinder, empat sumber input, panel hasil.','Badge "DEMO" dan teks status menumpuk di atas bingkai.','Panel hasil hanya berisi judul dan "Generate 5 Kuis Sekarang" (campur Inggris); tidak bisa memilih mata kuliah atau mengecek poin kunci dulu.'],a:['Sumber input sebagai chip di atas viewfinder; tombol rana besar di tengah.','Panel hasil menampilkan judul terdeteksi, pilihan mata kuliah, dan 4 poin kunci.','Dua tombol jelas: "Ulangi foto" dan "Buat 5 soal".'],w:'Pengguna perlu yakin slide terbaca dengan benar dan tersimpan di mata kuliah yang tepat sebelum soal dibuat.'},
+ quiz:{t:'Kuis',l:'Satu soal per layar, umpan balik langsung.',b:['Benar/salah dibedakan dengan hijau/merah dan ikon kecil saja.','Pembahasan muncul di bawah tombol "Lanjut", jadi terpotong dan harus di-scroll.','Label "ACTIVE RECALL" dan timer menambah tekanan visual.'],a:['Progress bersegmen menunjukkan benar/salah tiap soal yang sudah dijawab.','Umpan balik memakai ikon + teks ("Kunci" / "Jawabanmu") dengan teal/oranye.','Pembahasan langsung terlihat dalam kartu dengan tombol "Bacakan".'],w:'Sekitar 1 dari 12 laki-laki buta warna merah-hijau. Ikon + teks + pasangan teal/oranye tetap terbaca untuk semua.'},
+ result:{t:'Hasil & peta pemahaman',l:'Layar ini sudah kuat; perubahannya kecil.',b:['Sudah ada skor, jumlah benar, peta diagnostik berlabel, dan tombol ke Flashcards.','Judul "Mantap! Kamu Siap Ujian!" tetap muncul walau ada topik 0%.','Belum ada saran konkret topik mana yang perlu diulang.'],a:['Judul menyesuaikan skor.','Status per topik sebagai chip ikon + teks ("Kuat" / "Perlu review").','Kartu saran dari topik yang salah.','Tombol aksi menempel di bawah layar.'],w:'Hasil kuis harus jujur dan langsung mengarah ke langkah berikutnya.'},
+ cards:{t:'Flashcards Leitner',l:'Sistem Leitner dibuat terlihat.',b:['Box 1–5 berupa tombol sejajar tanpa jumlah kartu di tiap box.','Tombol Belum Paham / Sudah Ingat / Sangat Mahir tidak menjelaskan efeknya.','Banner Ask My Slide yang besar memakan ruang di bawah kartu.'],a:['Tangga 5 kotak dengan jumlah kartu; ketuk untuk menyaring.','Kartu dibalik untuk melihat jawaban dan analogi.','Tombol penilaian menyebut efeknya ("Box 1 · besok", "naik 1 box") dan baru aktif setelah kartu dibalik.','Tanya AI pindah ke ikon di header.'],w:'Pengguna lebih percaya pada sistem ketika mengerti kenapa kartu berpindah box.'},
+ ask:{t:'Tanya slide (tutor AI)',l:'Sheet chat yang terikat pada materi.',b:['Judul "Ask My Slide • AI Tutor" berbahasa Inggris.','Saran pertanyaan di atas percakapan dan terpotong ke samping.','Bagian input gelap, beda dari tema terang aplikasi.'],a:['Judul "Tanya slide" dan chip "Membaca: Paxos & Konsensus · 6 slide".','Saran pertanyaan dipindah ke dekat kolom ketik.','Satu tema terang; mic dan kirim dengan area sentuh 48 px.','Tombol "Dengarkan" di setiap jawaban AI.'],w:'Saran pertanyaan paling berguna saat jempol sudah di kolom ketik. Konteks slide yang jelas membuat jawaban AI lebih dipercaya.'},
+ profile:{t:'Profil & pengaturan',l:'Diurutkan berdasarkan seberapa sering dipakai.',b:['Kesiapan 81% berbeda dengan 77% di Beranda.','Pengaturan mesin AI ada di atas alat belajar yang dipakai tiap hari.','"Reset Data Demo" diletakkan sejajar dengan fitur belajar.'],a:['Profil dan 3 angka ringkas di atas, dengan angka yang sama seperti Beranda.','Alat belajar (Cheat sheet, PodStudy, Pomodoro) sebelum pengaturan teknis.','Mesin AI sebagai dua pilihan radio dengan penjelasan singkat; API key di balik "Ubah key".','Reset demo dan Keluar di grup terakhir.'],w:'Fitur belajar dipakai tiap hari, API key hanya sekali. Urutan mengikuti frekuensi.'}
 };
 const SCREENS=[['welcome','Selamat datang','Onboarding'],['login','Masuk / Daftar','Akun'],['home','Beranda','Rencana hari ini'],['hub','Detail mata kuliah','Sheet'],['scan','Scan materi','Kamera'],['quiz','Kuis','Soal + pembahasan'],['result','Hasil kuis','Peta pemahaman'],['cards','Flashcards','Leitner'],['ask','Tanya slide','Sheet chat'],['profile','Profil','Pengaturan']];
 const SHEETS={hub:'home',ask:'home'};
 
 /* ---------- state ---------- */
-let cur='welcome',mode='proto',course='sd',qi=0,ans=[],fi=0,flipped=false,box=0;
+let cur='welcome',mode='cmp',course='sd',qi=0,ans=[],fi=0,flipped=false,box=0;
 
 /* nav list */
 $('#navlist').innerHTML='<h2>Layar</h2>'+SCREENS.map(([id,t,s])=>`<button data-go="${id}" data-nav="${id}">${t}<small>${s}</small></button>`).join('');
@@ -657,11 +668,11 @@ let pt=null,ps=1500;$('#pomo-b').onclick=()=>{if(pt){clearInterval(pt);pt=null;$
 
 /* ---------- navigation ---------- */
 const renderNotes=()=>{const el=$('#notes');
- if(mode!=='proto'){el.innerHTML=`<h2>Arah desain</h2><h3>Ceria, tapi fokus</h3><p class="lead">Identitas diambil dari maskot pinguin: periwinkle, navy, dan kuning bintang. Setiap layar punya satu tindakan utama, teks seluruhnya berbahasa Indonesia, dan status tidak pernah hanya bergantung pada warna.</p>
+ if(mode==='grid'||mode==='sys'){el.innerHTML=`<h2>Arah desain</h2><h3>Ceria, tapi fokus</h3><p class="lead">Identitas diambil dari maskot pinguin: periwinkle, navy, dan kuning bintang. Setiap layar punya satu tindakan utama, teks seluruhnya berbahasa Indonesia, dan status tidak pernah hanya bergantung pada warna.</p>
  <div class="ba"><section class="aft"><h4>Prinsip</h4><ul><li><b>Satu layar, satu tugas utama.</b> Tombol utama selalu satu.</li><li><b>Hierarki 1-2-3:</b> tindakan, ringkasan, detail.</li><li><b>Satu bahasa:</b> label navigasi dan judul tidak lagi campur Inggris.</li><li><b>Aksesibel:</b> kontras teks ≥ 4.5:1, target sentuh ≥ 44 px, ikon + teks untuk status.</li><li><b>Komponen konsisten:</b> kartu, chip, tombol, progress dipakai ulang di semua layar.</li></ul></section>
  <section class="bef"><h4>Batasan usulan ini</h4><ul><li>Ini mockup HTML; kode Flutter di <code>lib/</code> tidak diubah.</li><li>Isi diambil dari data demo aplikasi; jawaban AI di chat masih contoh.</li><li>Implementasi bisa bertahap: tema &amp; komponen dulu, lalu per layar.</li></ul></section></div>`;return}
  const n=N[cur];el.innerHTML=`<h2>Catatan layar</h2><h3>${n.t}</h3><p class="lead">${n.l}</p>
- <div class="ba"><section class="bef"><h4>Sebelum</h4><ul>${n.b.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="aft"><h4>Sesudah</h4><ul>${n.a.map(x=>`<li>${x}</li>`).join('')}</ul></section></div>
+ <div class="ba"><section class="bef"><h4>Sekarang</h4><ul>${n.b.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="aft"><h4>Sesudah</h4><ul>${n.a.map(x=>`<li>${x}</li>`).join('')}</ul></section></div>
  <div class="why"><b>Kenapa</b>${n.w}</div><p class="hint">Klik elemen di dalam ponsel untuk berpindah layar, atau pilih dari daftar.</p>`};
 
 function go(id){if(!N[id])id='welcome';cur=id;const base=SHEETS[id]||id;
@@ -670,7 +681,7 @@ function go(id){if(!N[id])id='welcome';cur=id;const base=SHEETS[id]||id;
  if(id==='hub')renderHub();if(id==='ask')renderChat();if(id==='result')renderResult();if(id==='quiz')renderQuiz();if(id==='cards')renderCards();
  if(id!=='scan')$('#found').classList.remove('on');
  document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===id));
- paint(document);renderNotes();if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+ const bi=$('#before-img');bi.src='before/'+id+'.jpg';bi.alt='Layar '+N[id].t+' di aplikasi saat ini';paint(document);renderNotes();if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
 
 document.addEventListener('click',e=>{
  if(e.target.closest('#grid')){const m=e.target.closest('[data-mini]');if(m){setMode('proto');go(m.dataset.mini)}return}
@@ -684,10 +695,10 @@ document.addEventListener('click',e=>{
 /* modes */
 function buildGrid(){const prev=cur,G=$('#grid');G.innerHTML='';
  SCREENS.forEach(([id,t])=>{if(id==='result')ans=[1,1,2,2,1];go(id);if(id==='scan'){$('#found').classList.add('on')}
-  const ph=document.querySelector('.stage .phone').cloneNode(true);ph.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));ph.setAttribute('aria-hidden','true');ph.inert=true;
+  const ph=$('#scr').parentNode.cloneNode(true);ph.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));ph.setAttribute('aria-hidden','true');ph.inert=true;
   const b=document.createElement('button');b.className='mini';b.dataset.mini=id;b.innerHTML='<div class="box"></div>';b.firstChild.appendChild(ph);b.append(t);G.appendChild(b)});
  ans=[];qi=0;go(prev)}
-function setMode(m){mode=m;document.body.className=m==='proto'?'':'m-'+m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));if(m==='grid')buildGrid();renderNotes()}
+function setMode(m){mode=m;document.body.className='m-'+m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));if(m==='grid')buildGrid();renderNotes()}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 
 /* swatches */
