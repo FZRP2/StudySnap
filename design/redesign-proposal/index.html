@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudySnap redesign proposal</title>
+<meta name="claude:search" content="Usulan redesign aplikasi belajar StudySnap: prototipe yang bisa diklik dalam bingkai ponsel, dengan layar masuk, beranda, scan slide, kuis, hasil diagnostik, flashcard Leitner, tanya AI dan profil. Setiap layar punya catatan sebelum dan sesudah untuk dipresentasikan ke tim. Mirip mockup aplikasi mobile atau design review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--pg:light-dark(#E9EBF7,#111430);--pg-ink:light-dark(#1C2150,#E9EBFF);--pg-mut:light-dark(#4E5585,#AEB3DA);--pg-card:light-dark(#FFFFFF,#1B1F45);--pg-line:light-dark(#D6D9EC,#2E3366);
+--ink:#1C2150;--body:#3B4170;--muted:#5D6490;--pri:#4D59D6;--pri-d:#3A44B5;--tint:#ECEEFF;--sun:#F6A623;--sun-t:#FFF4DE;
+--teal:#0B766F;--teal-t:#E3F6F3;--coral:#C2410C;--coral-t:#FFEDE3;--violet:#6D4FD8;--violet-t:#F0ECFF;
+--bg:#F5F6FC;--line:#E2E4F1;--card:#FFFFFF;--r:20px;
+font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pg);color:var(--pg-ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* ---------- page chrome ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 24px;border-bottom:1px solid var(--pg-line);background:var(--pg-card)}
+.top img{height:38px}
+.top h1{font-size:18px;margin:0;font-weight:800;line-height:1.2}
+.top p{margin:0;color:var(--pg-mut);font-size:13px}
+.modes{margin-left:auto;display:flex;gap:4px;background:var(--pg);padding:4px;border-radius:14px}
+.modes button{border:0;background:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:14px;color:var(--pg-mut);min-height:40px}
+.modes button[aria-pressed=true]{background:var(--pg-card);color:var(--pg-ink);box-shadow:0 1px 3px #0002}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;padding:24px;max-width:1500px;margin:0 auto;align-items:flex-start}
+nav.list{flex:1 1 200px;max-width:240px;display:flex;flex-direction:column;gap:4px}
+nav.list h2,.notes h2{font-size:12px;font-weight:700;color:var(--pg-mut);margin:6px 8px 6px;letter-spacing:.02em}
+nav.list button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;padding:10px 12px;border-radius:12px;font-weight:600;min-height:44px;color:var(--pg-ink)}
+nav.list button:hover{background:var(--pg-card)}
+nav.list button[aria-current=true]{background:var(--pg-card);box-shadow:inset 3px 0 0 var(--pri)}
+nav.list small{color:var(--pg-mut);font-weight:500;display:block;font-size:12px}
+.stage{flex:0 1 auto;display:flex;justify-content:center;margin:0 auto}
+.notes{flex:1 1 320px;max-width:420px;background:var(--pg-card);border-radius:20px;padding:20px 22px;border:1px solid var(--pg-line)}
+.notes h3{font-size:22px;margin:2px 0 4px;line-height:1.2}
+.notes .lead{color:var(--pg-mut);margin:0 0 14px}
+.ba{display:grid;gap:10px}
+.ba section{border-radius:14px;padding:12px 14px;border:1px solid var(--pg-line)}
+.ba h4{margin:0 0 6px;font-size:13px;display:flex;align-items:center;gap:6px}
+.ba ul{margin:0;padding-left:18px}.ba li{margin:3px 0}
+.ba .bef h4{color:var(--pg-mut)}
+.ba .aft{border-color:var(--pri);border-width:1.5px}
+.ba .aft h4{color:light-dark(var(--pri),#AAB2FF)}
+.why{margin-top:12px;padding:12px 14px;border-radius:14px;background:light-dark(var(--sun-t),#3A2F12)}
+.why b{display:block;font-size:13px;margin-bottom:2px}
+.notes .hint{font-size:13px;color:var(--pg-mut);margin-top:14px}
+/* ---------- phone ---------- */
+.phone{width:390px;height:844px;border-radius:52px;background:#0D1030;padding:10px;box-shadow:0 30px 60px -20px #1c215066,0 0 0 2px #2B3170;position:relative;flex:none}
+.scr{width:370px;height:824px;border-radius:43px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink)}
+.screen{display:none;position:absolute;inset:0;flex-direction:column}
+.screen.on{display:flex}
+.body{flex:1;min-height:0;overflow-y:auto;padding:52px 20px 24px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+@media(max-width:430px){.phone{zoom:.86}.wrap{padding:12px}}
+/* app components */
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.card{background:var(--card);border-radius:var(--r);padding:16px;border:1px solid var(--line)}
+.h-xl{font-size:28px;font-weight:800;line-height:1.12;margin:0;letter-spacing:-.01em}
+.h-l{font-size:21px;font-weight:800;line-height:1.2;margin:0}
+.h-m{font-size:16px;font-weight:700;margin:0;line-height:1.3}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.lbl{font-size:13px;font-weight:700;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;border:0;font-weight:700;font-size:16px;padding:0 18px;width:100%}
+.btn.pri{background:var(--pri);color:#fff;box-shadow:0 3px 0 var(--pri-d)}
+.btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 var(--pri-d)}
+.btn.sec{background:var(--tint);color:var(--pri-d)}
+.btn.ghost{background:none;color:var(--pri-d);min-height:44px}
+.btn.wht{background:#fff;color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chip svg.i{width:14px;height:14px;stroke-width:2.4}
+.c-ok{background:var(--teal-t);color:var(--teal)}
+.c-warn{background:var(--coral-t);color:var(--coral)}
+.c-pri{background:var(--tint);color:var(--pri-d)}
+.c-sun{background:var(--sun-t);color:#7A4A00}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.icobtn{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);display:grid;place-items:center;border:1px solid var(--line);color:var(--ink)}
+.tile{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+/* tab bar */
+.tabs{display:flex;justify-content:space-around;align-items:flex-end;background:#fff;border-top:1px solid var(--line);padding:8px 6px 24px;flex:none}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted);min-width:58px;min-height:48px;padding:2px}
+.tabs button.on{color:var(--pri)}
+.tabs .fab{margin-top:-30px}
+.tabs .fab span.f{width:60px;height:60px;border-radius:20px;background:var(--pri);color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 var(--pri-d),0 8px 18px #4d59d655}
+.tabs .fab span.f svg{width:28px;height:28px}
+/* sheets */
+.scrim{position:absolute;inset:0;background:#0D103099;display:none;z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:28px 28px 0 0;z-index:6;display:none;flex-direction:column;max-height:92%}
+.sheet.on,.scrim.on{display:flex}
+.grab{width:42px;height:5px;border-radius:9px;background:#C9CCE2;margin:10px auto 4px}
+/* home */
+.hero{background:var(--pri);color:#fff;border-radius:24px;padding:18px;position:relative;overflow:hidden}
+.hero .steps{display:grid;gap:8px;margin:14px 0 16px}
+.hero .st{display:flex;gap:10px;align-items:center;background:#ffffff1f;border-radius:14px;padding:10px 12px}
+.hero .st b{display:block;font-size:14.5px}.hero .st small{font-size:12.5px;opacity:.9}
+.hero .num{width:28px;height:28px;border-radius:9px;background:#fff;color:var(--pri-d);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.ring{--p:78;width:74px;height:74px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;font-weight:800}
+.course{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:72px}
+/* scan */
+.dark{background:#0E1130;color:#fff}
+.vf{margin:14px 0 0;height:350px;border-radius:24px;background:#1B2050;position:relative;display:grid;place-items:center;overflow:hidden}
+.slide{width:84%;aspect-ratio:16/10;background:#fff;color:var(--ink);border-radius:6px;padding:14px;transform:rotate(-2.5deg) ;box-shadow:0 10px 30px #0008;font-size:10px}
+.slide .t{font-weight:800;font-size:15px;margin-bottom:2px}
+.slide .d{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:4px}
+.slide .d span{border:1.5px solid var(--ink);border-radius:5px;padding:5px 6px;font-weight:700;font-size:9.5px}
+.corner{position:absolute;width:34px;height:34px;border:4px solid var(--sun)}
+.k1{top:28px;left:22px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}.k2{top:28px;right:22px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.k3{bottom:28px;left:22px;border-right:0;border-top:0;border-radius:0 0 0 10px}.k4{bottom:28px;right:22px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.src{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:14px}
+.src button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid #ffffff33;background:none;color:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:13.5px;min-height:40px}
+.src button.on{background:#fff;color:var(--ink);border-color:#fff}
+.shutter{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:none;display:grid;place-items:center;margin:20px auto 0}
+.shutter span{width:60px;height:60px;border-radius:50%;background:var(--sun)}
+.found{position:absolute;left:0;right:0;bottom:0;background:var(--bg);color:var(--ink);border-radius:28px 28px 0 0;padding:6px 20px 24px;display:none;z-index:4}
+.found.on{display:block}
+.found li{margin:5px 0}
+/* quiz */
+.segs{display:flex;gap:5px;margin:14px 0 18px}
+.segs i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.segs i.cur{background:var(--pri)}.segs i.ok{background:var(--teal)}.segs i.no{background:var(--coral)}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-height:60px;margin-bottom:10px;font-weight:600;font-size:15px;line-height:1.35}
+.opt .L{width:32px;height:32px;border-radius:10px;background:var(--tint);color:var(--pri-d);display:grid;place-items:center;font-weight:800;flex:none}
+.opt:hover:not([disabled]){border-color:var(--pri)}
+.opt.ok{border-color:var(--teal);background:var(--teal-t)}.opt.ok .L{background:var(--teal);color:#fff}
+.opt.no{border-color:var(--coral);background:var(--coral-t)}.opt.no .L{background:var(--coral);color:#fff}
+.opt[disabled]{cursor:default}
+.opt .r{margin-left:auto;font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:4px}
+.fb{border-radius:18px;padding:14px;margin-top:4px}
+.foot{padding:12px 20px 26px;background:var(--bg);border-top:1px solid var(--line);flex:none}
+/* result */
+.topic{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.topic:last-child{border:0}
+.topic .bar{grid-column:1/-1;height:7px}
+/* flashcards */
+.boxes{display:flex;gap:6px;align-items:flex-end;height:96px;margin:14px 0 6px}
+.boxes button{flex:1;border:0;border-radius:12px 12px 6px 6px;background:var(--tint);color:var(--pri-d);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:6px 2px;font-weight:800;font-size:16px;min-height:44px}
+.boxes button small{font-size:10.5px;font-weight:700}
+.boxes button.on{background:var(--pri);color:#fff}
+.flip{perspective:1200px;height:260px;margin:12px 0;cursor:pointer;border:0;background:none;padding:0;width:100%;display:block;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;padding:20px;display:flex;flex-direction:column;border:1px solid var(--line);background:#fff}
+.face.back{transform:rotateY(180deg);background:var(--ink);color:#fff;border:0}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rate button{border:0;border-radius:16px;padding:10px 4px;font-weight:800;font-size:14px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.rate button small{font-weight:600;font-size:11.5px}
+.rate button[disabled]{opacity:.4}
+/* chat */
+.msg{max-width:86%;padding:10px 13px;border-radius:18px;font-size:14.5px;margin:6px 0;line-height:1.45}
+.msg.ai{background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.me{background:var(--pri);color:#fff;margin-left:auto;border-bottom-right-radius:6px}
+.say{border:0;background:none;color:var(--pri-d);font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:4px;padding:6px 0 0;min-height:30px}
+.say svg.i{width:16px;height:16px}
+.sugg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.sugg button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-weight:600;font-size:13px;min-height:40px;color:var(--ink)}
+.inp{display:flex;gap:8px;align-items:center}
+.inp input{flex:1;border:1px solid var(--line);border-radius:16px;padding:0 14px;height:48px;font-size:16px;background:#fff}
+.inp button{width:48px;height:48px;border-radius:16px;border:0;display:grid;place-items:center;flex:none}
+/* forms */
+.field label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+.field input{width:100%;height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff;padding:0 14px;font-size:16px}
+.field input:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 4px var(--tint)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#E6E8F5;border-radius:14px;padding:4px}
+.seg button{border:0;background:none;border-radius:11px;min-height:44px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #1c215022}
+/* profile */
+.grp{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.li{display:flex;gap:12px;align-items:center;padding:12px 14px;border:0;background:none;width:100%;text-align:left;min-height:60px;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}
+.li b{display:block;font-size:15px}.li small{color:var(--muted);font-size:12.5px;display:block}
+.model{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:16px;padding:12px;width:100%;text-align:left;background:#fff;margin-bottom:8px}
+.model[aria-pressed=true]{border-color:var(--pri);background:var(--tint)}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);flex:none;margin-top:2px;display:grid;place-items:center}
+.model[aria-pressed=true] .dot{border-color:var(--pri)}
+.model[aria-pressed=true] .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--pri)}
+.stat{flex:1;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:800}
+.stat small{font-size:12px;color:var(--muted);font-weight:600}
+.toast{position:absolute;left:20px;right:20px;bottom:110px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-weight:600;font-size:14px;z-index:9;display:none}
+.toast.on{display:block}
+/* grid + system */
+.grid{display:none;flex-wrap:wrap;gap:22px;justify-content:center;flex:1 1 600px}
+.mini{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--pg-ink);font-weight:700}
+.mini .box{width:195px;height:422px;overflow:hidden;border-radius:28px}
+.mini .phone{text-align:left;transform:scale(.5);transform-origin:0 0;pointer-events:none}
+.sys{display:none;flex:1 1 600px;max-width:760px;flex-direction:column;gap:18px}
+.sys .card{background:var(--pg-card);border-color:var(--pg-line);color:var(--pg-ink)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw div{border-radius:14px;overflow:hidden;border:1px solid var(--pg-line)}
+.sw i{display:block;height:58px}
+.sw p{margin:0;padding:8px 10px;font-size:12.5px}
+.sw p b{display:block;font-size:13.5px}
+body.m-grid .grid,body.m-sys .sys{display:flex}
+body.m-grid .stage,body.m-sys .stage,body.m-grid nav.list,body.m-sys nav.list{display:none}
+@media(prefers-reduced-motion:reduce){.flip .in{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="assets/studysnap_wordmark.png" alt="StudySnap">
+  <div><h1>Usulan redesign aplikasi</h1><p>Prototipe yang bisa diklik · Kelompok 12 · Mobile Computing</p></div>
+  <div class="modes" role="group" aria-label="Tampilan">
+    <button data-mode="proto" aria-pressed="true">Prototipe</button>
+    <button data-mode="grid" aria-pressed="false">Semua layar</button>
+    <button data-mode="sys" aria-pressed="false">Sistem desain</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="list" aria-label="Daftar layar" id="navlist"></nav>
+
+  <div class="stage">
+  <div class="phone"><div class="scr" id="scr">
+
+  <!-- WELCOME -->
+  <section class="screen" id="s-welcome">
+    <div class="body" style="padding-top:0;display:flex;flex-direction:column">
+      <div style="background:var(--tint);margin:0 -20px;padding:56px 20px 8px;display:grid;place-items:center;border-radius:0 0 36px 36px">
+        <img src="assets/PinguinStudysnap.png" alt="Maskot pinguin StudySnap membawa buku" style="width:230px">
+      </div>
+      <img src="assets/studysnap_wordmark.png" alt="StudySnap" style="width:170px;margin:18px 0 6px -12px">
+      <h2 class="h-xl">Foto slide dosen,<br>langsung jadi kuis.</h2>
+      <p class="sub" style="margin-top:8px;font-size:15px">Teman belajar yang mengubah materi kuliah jadi latihan soal, flashcard, dan ringkasan 1 halaman.</p>
+      <div class="row" style="margin:18px 0 0;gap:8px">
+        <span class="chip c-pri"><i data-i="camera"></i>Jepret</span>
+        <i data-i="chev" style="color:var(--muted)"></i>
+        <span class="chip c-pri"><i data-i="target"></i>Latihan</span>
+        <i data-i="chev" style="color:var(--muted)"></i>
+        <span class="chip c-ok"><i data-i="check"></i>Siap ujian</span>
+      </div>
+      <div style="margin-top:auto;padding-top:20px;display:grid;gap:6px">
+        <button class="btn pri" data-go="login" data-tab="daftar">Mulai belajar</button>
+        <button class="btn ghost" data-go="login" data-tab="masuk">Sudah punya akun? Masuk</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section class="screen" id="s-login">
+    <div class="body">
+      <button class="icobtn" data-go="welcome" aria-label="Kembali"><i data-i="back"></i></button>
+      <div class="row" style="margin:18px 0 4px;gap:12px">
+        <img src="assets/PinguinStudysnap.png" alt="" style="width:64px">
+        <div><h2 class="h-l" id="lg-title">Masuk ke StudySnap</h2><p class="sub">Lanjutkan persiapan ujianmu.</p></div>
+      </div>
+      <div class="seg" style="margin:16px 0 18px" role="group" aria-label="Masuk atau daftar">
+        <button id="tab-masuk" aria-pressed="true">Masuk</button>
+        <button id="tab-daftar" aria-pressed="false">Daftar</button>
+      </div>
+      <form id="lg-form" style="display:grid;gap:14px">
+        <div class="field" id="f-nama" hidden><label for="in-nama">Nama panggilan</label><input id="in-nama" placeholder="Contoh: Ryan" autocomplete="nickname"></div>
+        <div class="field"><label for="in-email">Email kampus</label><input id="in-email" type="email" placeholder="nama@kampus.ac.id" autocomplete="email"></div>
+        <div class="field"><label for="in-pw">Password</label><input id="in-pw" type="password" placeholder="Minimal 8 karakter" autocomplete="current-password"></div>
+        <button type="button" class="btn ghost" style="justify-content:flex-end;padding:0;min-height:32px;font-size:14px">Lupa password?</button>
+        <button class="btn pri" type="submit" id="lg-btn">Masuk</button>
+      </form>
+      <div class="row" style="margin:18px 0;color:var(--muted);font-size:13px"><span style="flex:1;height:1px;background:var(--line)"></span>atau<span style="flex:1;height:1px;background:var(--line)"></span></div>
+      <button class="btn sec" data-go="home"><i data-i="spark"></i>Coba mode demo</button>
+      <p class="sub" style="text-align:center;margin-top:10px;font-size:12.5px">Mode demo memuat 3 mata kuliah contoh, tanpa akun.</p>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section class="screen" id="s-home">
+    <div class="body">
+      <div class="row between">
+        <div class="row">
+          <img src="assets/PinguinStudysnap.png" alt="" style="width:46px;height:46px;border-radius:14px;background:var(--tint);object-fit:cover">
+          <div><p class="sub" style="font-size:13px">Selamat pagi</p><h2 class="h-l" style="font-size:20px">Halo, Ryan</h2></div>
+        </div>
+        <span class="chip c-sun" style="padding:7px 11px"><i data-i="flame"></i>5 hari beruntun</span>
+      </div>
+
+      <div class="hero" style="margin-top:18px">
+        <div class="row between"><span style="font-weight:700;font-size:13.5px;opacity:.92">Rencana hari ini · ±20 menit</span><i data-i="spark" style="color:var(--sun)"></i></div>
+        <h3 class="h-l" style="color:#fff;margin-top:4px">Ujian Sistem Terdistribusi 3 hari lagi</h3>
+        <div class="steps">
+          <div class="st"><span class="num">1</span><div><b>Ulas 6 kartu jatuh tempo</b><small>Paxos · ±8 menit</small></div></div>
+          <div class="st"><span class="num">2</span><div><b>Kuis 5 soal: Paxos &amp; Konsensus</b><small>Skor terakhir 68 · ±10 menit</small></div></div>
+        </div>
+        <button class="btn wht" data-go="cards">Mulai sesi<i data-i="arrow"></i></button>
+      </div>
+
+      <div class="row" style="margin-top:12px;gap:10px;align-items:stretch">
+        <div class="card row" style="flex:1.4;padding:12px">
+          <div class="ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" stroke="#ECEEFF" stroke-width="9" fill="none"/><circle cx="40" cy="40" r="34" stroke="#4D59D6" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="166.6 213.6"/></svg><b>78%</b></div>
+          <div><p class="h-m" style="font-size:14.5px">Kesiapan ujian</p><p class="sub" style="font-size:12.5px;color:var(--teal);font-weight:700">Naik 12% minggu ini</p></div>
+        </div>
+        <div class="card" style="flex:1;padding:12px">
+          <p class="lbl" style="font-size:12px">Kartu jatuh tempo</p>
+          <p style="font-size:26px;font-weight:800;margin:0;line-height:1.2">6</p>
+          <p class="sub" style="font-size:12.5px">dari 13 kartu</p>
+        </div>
+      </div>
+
+      <div class="row between" style="margin:22px 0 10px"><h3 class="h-m">Mata kuliah</h3><button class="btn ghost" style="width:auto;padding:0 4px;font-size:14px">Lihat semua</button></div>
+      <div id="courses" style="display:grid;gap:10px"></div>
+
+      <div class="card row" style="margin-top:14px;background:var(--sun-t);border-color:#F6DDA6">
+        <i data-i="clock" style="color:#7A4A00"></i>
+        <p class="sub" style="color:#5C3A00;font-size:13.5px">Ulas 15 menit sehari lebih efektif daripada 2 jam semalam sebelum ujian.</p>
+      </div>
+    </div>
+    <div class="tabs" data-tabbar="home"></div>
+    <div class="scrim" id="scrim"></div>
+    <!-- course hub sheet -->
+    <div class="sheet" id="sh-hub" role="dialog" aria-label="Detail mata kuliah">
+      <div class="grab"></div>
+      <div class="body" style="padding:6px 20px 24px" id="hub-body"></div>
+    </div>
+    <!-- ask my slide sheet -->
+    <div class="sheet" id="sh-ask" role="dialog" aria-label="Tanya slide" style="height:88%">
+      <div class="grab"></div>
+      <div style="padding:4px 20px 10px;border-bottom:1px solid var(--line)">
+        <div class="row between"><div class="row"><span class="tile" style="background:var(--tint);color:var(--pri)"><i data-i="chat"></i></span><div><h3 class="h-m">Tanya slide</h3><p class="sub" style="font-size:12.5px">Tutor AI · menjawab dari materimu</p></div></div>
+        <button class="icobtn" data-close aria-label="Tutup"><i data-i="x"></i></button></div>
+        <p class="chip c-pri" style="margin:10px 0 0"><i data-i="book"></i>Membaca: Paxos &amp; Konsensus · 6 slide</p>
+      </div>
+      <div class="body" id="chat" style="padding:12px 20px;background:var(--bg)"></div>
+      <div style="padding:10px 20px 26px;border-top:1px solid var(--line);display:grid;gap:10px;background:var(--bg)">
+        <div class="sugg" id="sugg"></div>
+        <form class="inp" id="ask-form">
+          <label for="ask-in" style="position:absolute;left:-9999px">Pertanyaan</label>
+          <input id="ask-in" placeholder="Tanya bagian yang bingung…" autocomplete="off">
+          <button type="button" aria-label="Tanya dengan suara" style="background:var(--tint);color:var(--pri-d)"><i data-i="mic"></i></button>
+          <button type="submit" aria-label="Kirim" style="background:var(--pri);color:#fff"><i data-i="send"></i></button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCAN -->
+  <section class="screen dark" id="s-scan">
+    <div class="body" style="padding-bottom:10px">
+      <div class="row between"><div><h2 class="h-l" style="color:#fff">Scan materi</h2><p style="margin:0;font-size:13.5px;color:#C7CBF0">Foto slide, unggah file, atau tempel teks.</p></div>
+      <button class="icobtn" style="background:#ffffff14;border-color:#ffffff22;color:#fff" aria-label="Lampu kilat"><i data-i="zap"></i></button></div>
+      <div class="src" role="group" aria-label="Sumber materi">
+        <button class="on"><i data-i="camera"></i>Kamera</button>
+        <button><i data-i="image"></i>Galeri</button>
+        <button><i data-i="file"></i>PPT / PDF / Word</button>
+        <button><i data-i="text"></i>Ketik teks</button>
+      </div>
+      <div class="vf">
+        <div class="slide" aria-hidden="true">
+          <div style="font-size:8px;font-weight:700;color:var(--muted)">SISTEM TERDISTRIBUSI / 08</div>
+          <div class="t">Paxos Consensus</div>
+          <div>Menyepakati 1 nilai walau ada node crash</div>
+          <div class="d"><span>Proposer</span>→<span>Acceptors</span>→<span>Learners</span></div>
+        </div>
+        <span class="corner k1"></span><span class="corner k2"></span><span class="corner k3"></span><span class="corner k4"></span>
+        <span class="chip" style="position:absolute;bottom:12px;background:#0E1130cc;color:#fff" id="vf-hint"><i data-i="eye"></i>Slide terdeteksi · tahan posisi</span>
+      </div>
+      <button class="shutter" id="shutter" aria-label="Jepret slide"><span></span></button>
+      <p style="text-align:center;margin:8px 0 0;font-size:13px;color:#C7CBF0">Ketuk untuk memotret</p>
+    </div>
+    <div class="tabs" data-tabbar="scan"></div>
+    <div class="found" id="found">
+      <div class="grab"></div>
+      <div class="row between" style="margin-top:6px"><span class="chip c-ok"><i data-i="check"></i>Slide dikenali</span><button class="icobtn" id="found-x" aria-label="Tutup hasil"><i data-i="x"></i></button></div>
+      <h3 class="h-l" style="margin-top:8px">Paxos &amp; Konsensus Terdistribusi</h3>
+      <p class="lbl" style="margin:12px 0 6px">Simpan ke mata kuliah</p>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip c-pri" style="border:2px solid var(--pri)"><i data-i="check"></i>Sistem Terdistribusi</span><span class="chip" style="background:#fff;border:1px solid var(--line)">Mobile Computing</span><span class="chip" style="background:#fff;border:1px solid var(--line)">+ Baru</span></div>
+      <p class="lbl" style="margin:14px 0 2px">4 poin kunci ditemukan</p>
+      <ol style="margin:0;padding-left:20px;font-size:14px;color:var(--body)">
+        <li>Proposer mengusulkan nilai dengan nomor ballot unik.</li>
+        <li>Acceptor menyetujui bila mendapat suara mayoritas (quorum).</li>
+        <li>Learner mencatat nilai konsensus akhir.</li>
+        <li>Quorum mencegah split-brain saat partisi jaringan.</li>
+      </ol>
+      <div class="row" style="margin-top:16px"><button class="btn sec" style="flex:1" id="retake">Ulangi foto</button><button class="btn pri" style="flex:1.5" data-go="quiz" data-reset-quiz>Buat 5 soal</button></div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="s-quiz">
+    <div class="body" style="padding-bottom:14px">
+      <div class="row between">
+        <button class="icobtn" data-go="home" aria-label="Keluar kuis"><i data-i="x"></i></button>
+        <div style="text-align:center"><p class="lbl" style="font-size:12px">Sistem Terdistribusi</p><p class="h-m" id="q-count">Soal 1 dari 5</p></div>
+        <button class="icobtn" aria-label="Bacakan soal"><i data-i="volume"></i></button>
+      </div>
+      <div class="segs" id="segs"></div>
+      <span class="chip c-pri" id="q-topic"></span>
+      <h2 class="h-l" style="margin:10px 0 16px;font-size:20px;line-height:1.3" id="q-text"></h2>
+      <div id="q-opts"></div>
+      <div id="q-fb"></div>
+    </div>
+    <div class="foot"><button class="btn pri" id="q-next" disabled>Pilih jawaban dulu</button></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="s-result">
+    <div class="body" id="res"></div>
+    <div class="foot" style="display:grid;gap:8px">
+      <button class="btn pri" data-go="cards"><i data-i="cards"></i>Perkuat di Flashcards</button>
+      <div class="row"><button class="btn sec" data-go="quiz" data-reset-quiz><i data-i="refresh"></i>Ulangi</button><button class="btn sec" data-go="ask"><i data-i="chat"></i>Tanya AI</button></div>
+    </div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section class="screen" id="s-cards">
+    <div class="body">
+      <div class="row between"><div><h2 class="h-l">Flashcards</h2><p class="sub">Review kecil, ingatan panjang.</p></div>
+      <button class="icobtn" data-go="ask" aria-label="Tanya slide"><i data-i="chat"></i></button></div>
+      <div class="card" style="margin-top:14px;padding:12px 14px">
+        <div class="row between"><span class="lbl">Kotak Leitner</span><span class="lbl" id="cnt"></span></div>
+        <div class="boxes" id="boxes"></div>
+        <p class="sub" style="font-size:12px">Box 1 diulang tiap hari · Box 5 tiap 2 minggu</p>
+      </div>
+      <button class="flip" id="flip" aria-label="Balik kartu">
+        <div class="in">
+          <div class="face"><div class="row between"><span class="chip c-pri" id="fc-deck"></span><span class="chip c-sun" id="fc-box"></span></div>
+            <p style="font-size:21px;font-weight:800;line-height:1.3;margin:auto 0" id="fc-front"></p>
+            <p class="sub row" style="font-size:13px;gap:6px"><i data-i="refresh" style="width:16px;height:16px"></i>Ketuk kartu untuk melihat jawaban</p></div>
+          <div class="face back"><span class="lbl" style="color:#C7CBF0">Jawaban</span>
+            <p style="font-size:17px;font-weight:700;line-height:1.4;margin:6px 0 0" id="fc-back"></p>
+            <div style="margin-top:auto;background:#ffffff14;border-radius:14px;padding:10px 12px"><span class="lbl" style="color:var(--sun)">Analogi</span><p style="margin:2px 0 0;font-size:13.5px;color:#E3E6FF" id="fc-ana"></p></div></div>
+        </div>
+      </button>
+      <p class="lbl" style="text-align:center;margin:0 0 8px">Seberapa kuat ingatanmu?</p>
+      <div class="rate" id="rate">
+        <button style="background:var(--coral-t);color:var(--coral)" data-r="1" disabled>Belum paham<small>Box 1 · besok</small></button>
+        <button style="background:var(--tint);color:var(--pri-d)" data-r="2" disabled>Ingat<small>naik 1 box</small></button>
+        <button style="background:var(--teal-t);color:var(--teal)" data-r="5" disabled>Hafal<small>langsung Box 5</small></button>
+      </div>
+    </div>
+    <div class="tabs" data-tabbar="cards"></div>
+    <div class="toast" id="toast"></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="screen" id="s-profile">
+    <div class="body">
+      <h2 class="h-l">Profil</h2>
+      <div class="card row" style="margin-top:14px">
+        <img src="assets/PinguinStudysnap.png" alt="" style="width:58px;height:58px;border-radius:18px;background:var(--tint);object-fit:cover">
+        <div style="flex:1"><p class="h-m">Ryan</p><p class="sub" style="font-size:13px">Target: ujian dalam 3 hari</p></div>
+        <button class="btn sec" style="width:auto;min-height:40px;font-size:14px;padding:0 14px">Ubah</button>
+      </div>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <div class="stat"><b>78%</b><small>Kesiapan</small></div>
+        <div class="stat"><b>3</b><small>Mata kuliah</small></div>
+        <div class="stat"><b>9</b><small>Kartu mahir</small></div>
+      </div>
+      <p class="lbl" style="margin:20px 4px 8px">Alat belajar</p>
+      <div class="grp">
+        <button class="li" data-go="hub" data-course="sd"><span class="tile" style="background:var(--tint);color:var(--pri)"><i data-i="file"></i></span><span style="flex:1"><b>Cheat sheet 1 halaman</b><small>Rumus &amp; definisi semua mata kuliah</small></span><i data-i="chev"></i></button>
+        <button class="li"><span class="tile" style="background:var(--violet-t);color:var(--violet)"><i data-i="head"></i></span><span style="flex:1"><b>Audio PodStudy</b><small>Dengarkan ringkasan sambil di jalan</small></span><i data-i="chev"></i></button>
+        <div class="li"><span class="tile" style="background:var(--sun-t);color:#7A4A00"><i data-i="timer"></i></span><span style="flex:1"><b>Pomodoro <span id="pomo">25:00</span></b><small>Sesi fokus bebas distraksi</small></span><button class="btn sec" id="pomo-b" style="width:auto;min-height:40px;padding:0 14px;font-size:14px">Mulai</button></div>
+      </div>
+      <p class="lbl" style="margin:20px 4px 8px">Mesin AI</p>
+      <div id="models"></div>
+      <div class="row card" style="padding:12px 14px"><i data-i="check" style="color:var(--teal)"></i><p class="sub" style="flex:1;font-size:13.5px;color:var(--body)">Terhubung · API key tersimpan</p><button class="btn ghost" style="width:auto;min-height:40px;font-size:14px;padding:0 6px">Ubah key</button></div>
+      <p class="lbl" style="margin:20px 4px 8px">Lainnya</p>
+      <div class="grp">
+        <button class="li"><span class="tile" style="background:#EEF0F7;color:var(--body)"><i data-i="refresh"></i></span><span style="flex:1"><b>Reset data demo</b><small>Kembalikan Paxos, Mobile Computing, Jarkom</small></span></button>
+        <button class="li" data-go="welcome"><span class="tile" style="background:var(--coral-t);color:var(--coral)"><i data-i="out"></i></span><span style="flex:1"><b style="color:var(--coral)">Keluar</b></span></button>
+      </div>
+    </div>
+    <div class="tabs" data-tabbar="profile"></div>
+  </section>
+
+  </div></div>
+  </div>
+
+  <div class="grid" id="grid" aria-label="Semua layar"></div>
+
+  <div class="sys" id="sys">
+    <div class="card">
+      <h3 class="h-l" style="color:inherit">Warna: dari maskot, bukan dari template</h3>
+      <p style="color:var(--pg-mut);margin:4px 0 14px">Biru #3B59F2 lama diganti periwinkle dari tubuh pinguin; navy dari garis luarnya jadi warna teks; kuning bintang jadi aksen. Status memakai teal/oranye (bukan merah/hijau) supaya tetap terbedakan oleh pengguna buta warna, dan selalu ditemani ikon + teks.</p>
+      <div class="sw" id="sw"></div>
+    </div>
+    <div class="card">
+      <h3 class="h-l" style="color:inherit">Tipografi: Plus Jakarta Sans</h3>
+      <p style="color:var(--pg-mut);margin:4px 0 12px">Font buatan studio Indonesia (Tokotype), gratis di Google Fonts, cocok untuk teks berbahasa Indonesia. Menggantikan Roboto bawaan.</p>
+      <div style="display:grid;gap:8px">
+        <div style="font-size:28px;font-weight:800;line-height:1.1">Judul layar 28 · ExtraBold</div>
+        <div style="font-size:21px;font-weight:800">Judul bagian 21 · ExtraBold</div>
+        <div style="font-size:16px;font-weight:700">Judul kartu 16 · Bold</div>
+        <div style="font-size:15px">Teks isi 15 · Regular — tinggi baris 1,5 agar nyaman dibaca.</div>
+        <div style="font-size:13px;font-weight:700;color:var(--pg-mut)">Label 13 · Bold · tanpa huruf kapital semua</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="h-l" style="color:inherit">Komponen</h3>
+      <p style="color:var(--pg-mut);margin:4px 0 14px">Satu set kecil yang dipakai ulang di semua layar. Target sentuh minimal 44 px, tombol utama 52 px dengan "bayangan stiker" seperti wordmark.</p>
+      <div style="display:grid;gap:12px;max-width:340px;color:var(--ink);background:var(--bg);padding:16px;border-radius:18px">
+        <button class="btn pri">Tombol utama</button>
+        <button class="btn sec">Tombol kedua</button>
+        <div class="row" style="flex-wrap:wrap;gap:6px"><span class="chip c-ok"><i data-i="check"></i>Siap ujian</span><span class="chip c-warn"><i data-i="alert"></i>Perlu review</span><span class="chip c-pri">Topik</span><span class="chip c-sun"><i data-i="flame"></i>Streak</span></div>
+        <div class="bar"><i style="width:68%"></i></div>
+        <div class="course" style="pointer-events:none"><span class="tile" style="background:var(--violet-t);color:var(--violet)"><i data-i="layers"></i></span><span style="flex:1"><b style="display:block">Kartu mata kuliah</b><small style="color:var(--muted)">ikon · judul · status</small></span><i data-i="chev"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="notes" aria-live="polite" id="notes"></aside>
+</div>
+
+<script>
+{
+const P={home:'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',cards:'M4 7h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM6 3h14a2 2 0 0 1 2 2v10',camera:'M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM15.5 13.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z',target:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM13 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0z',user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-4 3.6-7 8-7s8 3 8 7',flame:'M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.8 1.2 2.8 2.2 3C11 9 11 6 12 3z',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 7v5l3 2',chev:'M9 6l6 6-6 6',back:'M15 6l-6 6 6 6',x:'M6 6l12 12M18 6 6 18',check:'M5 12.5l4.5 4.5L19 7.5',mic:'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',send:'M4 12 20 4l-6 16-3-7z',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',image:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M16 9.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z',file:'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6',text:'M5 6h14M5 11h14M5 16h9',book:'M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14',head:'M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM17 15h3v5h-3z',timer:'M12 9v4.5l2.5 1.5M9 2h6M20 13.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0z',refresh:'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5',chat:'M4 5h16v11H9l-5 4z',volume:'M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6',arrow:'M5 12h14M13 6l6 6-6 6',zap:'M13 3 5 14h6l-1 7 8-11h-6z',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',layers:'M12 3 2 8l10 5 10-5zM2 13l10 5 10-5M2 17.5 12 22.5l10-5',phone:'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',net:'M12 3v6M5 15v-3h14v3M3 15h4v5H3zM10 15h4v5h-4zM17 15h4v5h-4zM9 3h6v6H9z',alert:'M12 8v5M12 16.5v.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',copy:'M8 8h12v12H8zM4 16V4h12',out:'M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 8l-4 4 4 4M6 12h10'};
+const ic=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${s}><path d="${P[n]||''}"/></svg>`;
+const paint=root=>root.querySelectorAll('i[data-i]').forEach(e=>{const t=document.createElement('template');t.innerHTML=ic(e.dataset.i,e.getAttribute('style')?`style="${e.getAttribute('style')}"`:'');e.replaceWith(t.content.firstChild)});
+const $=s=>document.querySelector(s);
+
+/* ---------- data (dari data demo aplikasi) ---------- */
+const COURSES={
+ sd:{n:'Sistem Terdistribusi',t:'Paxos & Konsensus Terdistribusi',sl:6,sc:68,ic:'layers',c:'var(--violet)',bg:'var(--violet-t)',ago:'2 jam lalu',due:4,
+  kp:['Proposer mengusulkan nilai proposal dengan nomor ballot unik.','Acceptor menyetujui proposal bila mendapat suara mayoritas (quorum).','Learner mencatat dan menyebarkan nilai konsensus akhir.','Mekanisme quorum mencegah split-brain saat partisi jaringan.'],
+  cs:['Tujuan Paxos: menyepakati tepat 1 nilai di antara node meski ada node crash.','3 peran: Proposer (pengusul), Acceptor (suara quorum), Learner (pencatat hasil).','Anti split-brain: quorum mayoritas (N/2 + 1).','Fase 1 Prepare/Promise · Fase 2 Accept/Accepted.']},
+ mc:{n:'Mobile Computing',t:'Arsitektur Flutter & Sensor On-Device',sl:8,sc:86,ic:'phone',c:'var(--pri)',bg:'var(--tint)',ago:'6 jam lalu',due:1,
+  kp:['Flutter merender UI 60/120 FPS lewat engine Impeller/Skia tanpa bridge JS.','Multimodal mobile: Camera, Microphone STT, dan Audio TTS.','Offline-first cache menjaga aplikasi tetap cepat walau sinyal lemah.','JSON Schema prompting menjaga parsing data AI ke model Dart.'],
+  cs:['Flutter: satu codebase iOS/Android, Stateless vs Stateful Widget.','Hardware: image_picker, speech_to_text, flutter_tts.','Lokal: SharedPreferences & SQLite/Hive.','Cloud AI: kirim gambar terkompresi via HTTPS, parse JSON.']},
+ jk:{n:'Jaringan Komputer',t:'Model OSI 7 Layer & Protokol TCP/IP',sl:12,sc:72,ic:'net',c:'var(--teal)',bg:'var(--teal-t)',ago:'kemarin',due:1,
+  kp:['Layer Transport menyediakan TCP (reliable) dan UDP (cepat, connectionless).','TCP memakai Three-Way Handshake: SYN, SYN-ACK, ACK.','Network Layer menangani alamat IP dan routing.','DNS menerjemahkan nama domain ke alamat IP.'],
+  cs:['OSI: Physical, Data Link, Network, Transport, Session, Presentation, Application.','TCP vs UDP: urut & utuh vs latensi rendah.','3-Way Handshake: SYN → SYN-ACK → ACK.','Subnet /24 = 254 host usable.']}
+};
+const QUIZ=[
+ {tg:'Peran Node Paxos',q:'Dalam protokol Paxos, peran manakah yang bertugas mengusulkan nilai proposal dan nomor ballot awal?',o:['Learner','Proposer','Coordinator Cache','Shard Router'],a:1,e:'Proposer bertindak sebagai penginisiasi yang mengirimkan nomor proposal/ballot ke Acceptor.'},
+ {tg:'Konsensus Quorum',q:'Apa fungsi utama protokol konsensus Paxos?',o:['Mempercepat transfer data antar-node.','Mencapai kesepakatan nilai antar-node.','Mengenkripsi komunikasi dalam cluster.','Membagi beban kerja secara otomatis.'],a:1,e:'Paxos menyepakati satu nilai lewat mayoritas (quorum), meski ada node yang gagal.'},
+ {tg:'Toleransi Kesalahan',q:'Berapa minimum Acceptor yang harus merespons agar proposal sah dalam cluster 5 node?',o:['1 node sudah cukup','2 node secara berurutan','3 node (mayoritas / quorum)','Harus semua 5 node aktif'],a:2,e:'Syarat quorum adalah mayoritas mutlak (N/2 + 1). Untuk 5 node, mayoritasnya 3 node.'},
+ {tg:'Partisi Jaringan',q:'Mengapa syarat quorum mayoritas pada Paxos mampu mencegah split-brain?',o:['Dua sisi partisi tidak mungkin sama-sama punya quorum mayoritas.','Semua pesan otomatis dienkripsi AES-256.','Learner menghapus seluruh log node lama.','Proposer memblokir jaringan lokal.'],a:0,e:'Setiap dua himpunan mayoritas pasti beririsan minimal di 1 Acceptor, jadi keputusan yang bertentangan tidak bisa terbentuk.'},
+ {tg:'Fase Algoritma',q:'Tahap kedua dalam Basic Paxos setelah fase Prepare/Promise berhasil adalah?',o:['Rollback & Retry','Accept / Accepted','Master Election Ping','Cache Invalidation'],a:1,e:'Basic Paxos: Fase 1 (Prepare → Promise) lalu Fase 2 (Accept → Accepted), kemudian diteruskan ke Learner.'}
+];
+const CARDS=[
+ {d:'PAXOS · KARTU 01',b:3,f:'Apa tiga peran utama dalam arsitektur Paxos?',k:'Proposer (mengusulkan), Acceptor (menyetujui lewat quorum), dan Learner (mencatat keputusan akhir).',an:'Seperti rapat kelas: ketua mengusulkan ide, mahasiswa voting, sekretaris mencatat hasil.'},
+ {d:'PAXOS · KARTU 02',b:3,f:'Apa syarat minimum sebuah keputusan diterima oleh Acceptor?',k:'Disetujui quorum mayoritas (N/2 + 1 node aktif).',an:'Kalau ada 5 juri, minimal 3 harus sepakat agar keputusan sah meski 2 juri tidak hadir.'},
+ {d:'PAXOS · KARTU 03',b:3,f:'Bagaimana Paxos mencegah split-brain?',k:'Dengan mewajibkan quorum mayoritas: setiap dua quorum pasti beririsan di minimal satu Acceptor.',an:'Tidak mungkin ada dua kelompok yang sama-sama punya lebih dari 50% suara di satu ruangan.'},
+ {d:'PAXOS · KARTU 04',b:2,f:'Apa tujuan nomor ballot / proposal ID pada pesan Prepare?',k:'Menjamin urutan prioritas global agar proposal terbaru yang sah tidak tertimpa nilai lama.',an:'Seperti nomor antrean lebih tinggi yang membatalkan antrean usang.'},
+ {d:'MOBILE · KARTU 03',b:1,f:'Mengapa gambar slide perlu dikompresi sebelum diunggah ke API AI?',k:'Mengurangi ukuran payload agar latensi lebih cepat dan kuota data lebih hemat.',an:'Seperti mengirim foto lewat chat: versi kecil sampai lebih cepat.'},
+ {d:'JARKOM · KARTU 01',b:2,f:'Apa perbedaan utama TCP dan UDP?',k:'TCP connection-oriented dan menjamin paket urut; UDP connectionless, lebih cepat tanpa jaminan.',an:'TCP seperti paket kurir dengan tanda terima; UDP seperti brosur yang dibagikan di jalan.'},
+ {d:'MOBILE · KARTU 01',b:4,f:'Apa perbedaan StatelessWidget dan StatefulWidget di Flutter?',k:'StatelessWidget imutabel setelah dibangun; StatefulWidget punya objek State yang bisa diperbarui dengan setState().',an:'Stateless seperti poster yang dicetak; Stateful seperti papan tulis yang bisa dihapus dan ditulis ulang.'},
+ {d:'JARKOM · KARTU 02',b:5,f:'Apa fungsi protokol ARP?',k:'Memetakan alamat IP (Layer 3) ke alamat MAC (Layer 2) dalam jaringan lokal.',an:'Seperti mencari nomor kamar dari nama tamu di buku resepsionis.'}
+];
+
+/* ---------- notes (sebelum / sesudah) ---------- */
+const N={
+ welcome:{t:'Selamat datang',l:'Layar pertama yang dilihat pengguna baru.',b:['Beberapa halaman onboarding dengan tombol "Selanjutnya".','Bahasa campur: "Your Study Companion" di antara teks Indonesia.'],a:['Satu layar: maskot besar, satu kalimat janji, tiga langkah (Jepret → Latihan → Siap ujian).','Satu tombol utama "Mulai belajar" dan satu tautan "Masuk".','Seluruh teks dalam bahasa Indonesia.'],w:'Pengguna baru harus paham manfaat aplikasi dalam lima detik. Satu janji yang jelas lebih kuat dari beberapa slide yang dilewati.'},
+ login:{t:'Masuk / Daftar',l:'Satu layar untuk dua alur.',b:['Judul "Welcome to StudySnap!" berbahasa Inggris.','Field hanya mengandalkan placeholder.'],a:['Tab Masuk/Daftar; field nama muncul hanya saat Daftar.','Label selalu terlihat di atas field, tinggi field 52 px.','Tombol "Coba mode demo" untuk dosen/penguji tanpa akun.'],w:'Placeholder hilang saat mengetik, sehingga label permanen lebih aksesibel. Mode demo mempercepat presentasi di kelas.'},
+ home:{t:'Beranda',l:'Dari dashboard penuh kartu menjadi "apa yang harus dipelajari sekarang".',b:['Banyak kartu dengan bobot visual sama: pengingat, kesiapan, hero scan, daftar matkul.','Navigasi bawah berbahasa Inggris: Home, Camera Scan, Quiz Arena.'],a:['Kartu utama "Rencana hari ini": hitung mundur ujian + dua langkah konkret + satu tombol "Mulai sesi".','Kesiapan 78% dan kartu jatuh tempo jadi ringkasan kecil di bawahnya.','Mata kuliah memakai label status berteks ("Perlu review" / "Siap ujian"), bukan warna saja.','Scan pindah ke tombol tengah navigasi: selalu satu ketukan dari mana saja.'],w:'Mahasiswa H-3 ujian tidak perlu membaca dashboard; mereka perlu satu langkah berikutnya. Hierarki 1-2-3 membuat itu jelas.'},
+ hub:{t:'Detail mata kuliah (sheet)',l:'Muncul saat kartu mata kuliah diketuk.',b:['Poin kunci, cheat sheet, PodStudy, dan tombol aksi bertumpuk dalam satu daftar panjang.'],a:['Header: skor, status, jumlah slide, terakhir dipelajari.','Tiga aksi utama sejajar di atas: Kuis, Kartu, Tanya AI.','Poin kunci bernomor; cheat sheet bisa dibuka-tutup dengan tombol Salin dan PodStudy.'],w:'Aksi yang paling sering dipakai ada di atas jempol; konten panjang dilipat agar sheet tidak terasa berat.'},
+ scan:{t:'Scan materi',l:'Kamera, galeri, file, atau teks dalam satu tempat.',b:['Status teknis tampil ke pengguna: "Zero-OCR Aktif", "FLUTTER_TEST", pesan error panjang.','Empat sumber input sebagai tombol dengan bobot sama.'],a:['Viewfinder dengan sudut deteksi slide dan petunjuk singkat.','Sumber input sebagai chip; Kamera aktif secara default.','Setelah jepret: panel hasil dengan judul terdeteksi, pilihan mata kuliah, 4 poin kunci, lalu "Buat 5 soal".'],w:'Pengguna tidak perlu tahu cara kerja OCR; mereka perlu yakin slide terbaca dengan benar sebelum soal dibuat.'},
+ quiz:{t:'Kuis',l:'Satu soal per layar, umpan balik langsung.',b:['Label "ACTIVE RECALL" dan pesan motivasi berubah-ubah.','Benar/salah dibedakan terutama lewat warna hijau/merah.'],a:['Progress bersegmen: tiap soal yang sudah dijawab terlihat benar atau salah.','Opsi berhuruf A–D, area sentuh 60 px.','Umpan balik memakai ikon + teks ("Benar" / "Jawabanmu") dan warna teal/oranye.','Pembahasan dalam kartu dengan tombol "Bacakan".'],w:'Sekitar 1 dari 12 laki-laki buta warna merah-hijau. Ikon + teks + pasangan teal/oranye tetap terbaca untuk semua.'},
+ result:{t:'Hasil & peta pemahaman',l:'Hasil kuis langsung mengarah ke tindakan berikutnya.',b:['Skor akhir, "Peta Diagnostik Pemahaman", lalu tiga tombol setara.'],a:['Skor besar + jumlah jawaban benar.','Peta pemahaman per topik dengan label "Kuat" / "Perlu review".','Rekomendasi konkret dari topik yang salah.','Satu tombol utama (Flashcards) dan dua tombol sekunder.'],w:'Skor saja tidak membantu belajar; yang membantu adalah "bagian mana yang harus diulang, dan caranya".'},
+ cards:{t:'Flashcards Leitner',l:'Sistem Leitner dibuat terlihat.',b:['Filter "Box 1–5" berupa chip tanpa penjelasan.','Tombol Belum Paham / Sudah Ingat / Sangat Mahir tanpa info efeknya.'],a:['Tangga 5 kotak dengan jumlah kartu, bisa diketuk untuk menyaring.','Kartu besar yang bisa dibalik; analogi tampil di sisi jawaban.','Tombol penilaian menyebut efeknya ("ulang besok · Box 1", "naik 1 box").','Tombol penilaian baru aktif setelah kartu dibalik.'],w:'Pengguna lebih percaya pada sistem ketika mengerti kenapa kartu berpindah. Mengaktifkan tombol setelah membalik mendorong benar-benar mengingat dulu.'},
+ ask:{t:'Tanya slide (tutor AI)',l:'Sheet chat yang terikat pada materi.',b:['Judul "Ask My Slide • AI Tutor" (Inggris).','Tidak jelas slide mana yang sedang dibaca AI.'],a:['Chip konteks: "Membaca: Paxos & Konsensus · 6 slide".','Saran pertanyaan sebagai chip yang bisa digeser.','Setiap jawaban AI punya tombol "Dengarkan".','Input teks + mic + kirim dengan area sentuh 48 px.'],w:'Menampilkan konteks membuat jawaban AI lebih bisa dipercaya dan menjelaskan kenapa jawabannya spesifik.'},
+ profile:{t:'Profil & pengaturan',l:'Dikelompokkan berdasarkan seberapa sering dipakai.',b:['Satu daftar panjang "Profil & Pengaturan AI": statistik, mesin AI, API key, utilitas, reset demo.'],a:['Profil + 3 angka ringkas di atas.','Alat belajar (Cheat sheet, PodStudy, Pomodoro) sebelum pengaturan teknis.','Mesin AI sebagai dua pilihan radio dengan penjelasan singkat; API key di balik "Ubah key".','Reset demo dan Keluar di grup terakhir.'],w:'Fitur belajar dipakai tiap hari; API key hanya sekali. Urutan mengikuti frekuensi.'}
+};
+const SCREENS=[['welcome','Selamat datang','Onboarding'],['login','Masuk / Daftar','Akun'],['home','Beranda','Rencana hari ini'],['hub','Detail mata kuliah','Sheet'],['scan','Scan materi','Kamera'],['quiz','Kuis','Soal + pembahasan'],['result','Hasil kuis','Peta pemahaman'],['cards','Flashcards','Leitner'],['ask','Tanya slide','Sheet chat'],['profile','Profil','Pengaturan']];
+const SHEETS={hub:'home',ask:'home'};
+
+/* ---------- state ---------- */
+let cur='welcome',mode='proto',course='sd',qi=0,ans=[],fi=0,flipped=false,box=0;
+
+/* nav list */
+$('#navlist').innerHTML='<h2>Layar</h2>'+SCREENS.map(([id,t,s])=>`<button data-go="${id}" data-nav="${id}">${t}<small>${s}</small></button>`).join('');
+
+/* tab bars */
+const TABS=[['home','home','Beranda'],['cards','cards','Kartu'],['scan','camera','Scan'],['quiz','target','Kuis'],['profile','user','Profil']];
+document.querySelectorAll('[data-tabbar]').forEach(tb=>{const on=tb.dataset.tabbar;tb.innerHTML=TABS.map(([id,i,l])=>id==='scan'?`<button class="fab" data-go="scan" aria-label="Scan materi"><span class="f">${ic(i)}</span>${l}</button>`:`<button data-go="${id}" ${id==='quiz'?'data-reset-quiz':''} class="${on===id?'on':''}" ${on===id?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')});
+
+/* home courses */
+const status=sc=>sc>=75?`<span class="chip c-ok">${ic('check')}Siap ujian</span>`:`<span class="chip c-warn">${ic('alert')}Perlu review</span>`;
+$('#courses').innerHTML=Object.entries(COURSES).map(([k,c])=>`<button class="course" data-go="hub" data-course="${k}"><span class="tile" style="background:${c.bg};color:${c.c}">${ic(c.ic)}</span><span style="flex:1"><b style="font-size:15px;display:block">${c.n}</b><small style="color:var(--muted);display:block;margin:1px 0 8px;font-size:12.5px">${c.t}</small><span class="row" style="gap:8px"><span class="bar" style="flex:1"><i style="width:${c.sc}%;background:${c.c}"></i></span><b style="font-size:13px">${c.sc}</b>${status(c.sc)}</span></span></button>`).join('');
+
+/* hub */
+const renderHub=()=>{const c=COURSES[course];$('#hub-body').innerHTML=`
+<div class="row between"><span class="tile" style="background:${c.bg};color:${c.c}">${ic(c.ic)}</span><button class="icobtn" data-close aria-label="Tutup">${ic('x')}</button></div>
+<h3 class="h-l" style="margin-top:10px">${c.n}</h3><p class="sub">${c.t}</p>
+<div class="row" style="margin:10px 0 16px;gap:6px;flex-wrap:wrap">${status(c.sc)}<span class="chip c-pri">Skor ${c.sc}</span><span class="chip" style="background:#fff;border:1px solid var(--line)">${c.sl} slide · ${c.ago}</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+${[['quiz','target','Kuis','5 soal'],['cards','cards','Kartu',c.due+' jatuh tempo'],['ask','chat','Tanya AI','tutor']].map(([g,i,l,s])=>`<button class="card" data-go="${g}" ${g==='quiz'?'data-reset-quiz':''} style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;min-height:88px"><span style="color:var(--pri)">${ic(i)}</span><b style="font-size:14px">${l}</b><small style="color:var(--muted);font-size:11.5px">${s}</small></button>`).join('')}
+</div>
+<p class="lbl" style="margin:18px 0 6px">Poin kunci dari slide</p>
+<ol style="margin:0;padding-left:20px;color:var(--body);font-size:14px">${c.kp.map(x=>`<li style="margin:5px 0">${x}</li>`).join('')}</ol>
+<details class="card" style="margin-top:14px" open><summary style="font-weight:700;cursor:pointer;min-height:28px">Cheat sheet 1 halaman</summary>
+<ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--body)">${c.cs.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul>
+<div class="row" style="margin-top:12px"><button class="btn sec" style="min-height:44px;font-size:14px">${ic('copy')}Salin</button><button class="btn sec" style="min-height:44px;font-size:14px">${ic('head')}PodStudy</button></div></details>`};
+
+/* quiz */
+const renderQuiz=()=>{const q=QUIZ[qi],a=ans[qi];
+ $('#q-count').textContent=`Soal ${qi+1} dari ${QUIZ.length}`;
+ $('#segs').innerHTML=QUIZ.map((x,i)=>`<i class="${ans[i]!=null?(ans[i]===x.a?'ok':'no'):(i===qi?'cur':'')}"></i>`).join('');
+ $('#q-topic').innerHTML=ic('book')+q.tg;$('#q-text').textContent=q.q;
+ $('#q-opts').innerHTML=q.o.map((o,i)=>{let cls='',r='';if(a!=null){if(i===q.a){cls='ok';r=`<span class="r" style="color:var(--teal)">${ic('check')}${a===i?'Benar':'Kunci'}</span>`}else if(i===a){cls='no';r=`<span class="r" style="color:var(--coral)">${ic('x')}Jawabanmu</span>`}}
+  return `<button class="opt ${cls}" data-o="${i}" ${a!=null?'disabled':''}><span class="L">${'ABCD'[i]}</span><span>${o}</span>${r}</button>`}).join('');
+ $('#q-fb').innerHTML=a==null?'':`<div class="fb" style="background:${a===q.a?'var(--teal-t)':'var(--coral-t)'}"><p class="h-m row" style="color:${a===q.a?'var(--teal)':'var(--coral)'};gap:6px">${ic(a===q.a?'check':'alert')}${a===q.a?'Tepat sekali!':'Belum tepat, jawabannya '+'ABCD'[q.a]}</p><p style="margin:6px 0 0;font-size:14px;color:var(--body)"><b>Pembahasan:</b> ${q.e}</p><button class="say">${ic('volume')}Bacakan pembahasan</button></div>`;
+ const n=$('#q-next');n.disabled=a==null;n.textContent=a==null?'Pilih jawaban dulu':(qi<QUIZ.length-1?`Lanjut ke soal ${qi+2}`:'Lihat hasil');paint($('#s-quiz'));
+};
+$('#q-opts').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||ans[qi]!=null)return;ans[qi]=+b.dataset.o;renderQuiz();$('#s-quiz .body').scrollTo({top:999,behavior:'smooth'})});
+$('#q-next').addEventListener('click',()=>{if(qi<QUIZ.length-1){qi++;renderQuiz();$('#s-quiz .body').scrollTop=0}else go('result')});
+
+const renderResult=()=>{const A=QUIZ.map((q,i)=>ans[i]!=null?ans[i]:(i===3?2:q.a));const ok=A.filter((x,i)=>x===QUIZ[i].a).length,pct=Math.round(ok/QUIZ.length*100);
+ const weak=QUIZ.filter((q,i)=>A[i]!==q.a).map(q=>q.tg);
+ $('#res').innerHTML=`<div style="text-align:center"><img src="assets/PinguinStudysnap.png" alt="" style="width:110px"><h2 class="h-xl" style="font-size:26px">${pct>=80?'Hampir siap ujian!':pct>=60?'Sedikit lagi!':'Ayo ulang sekali lagi'}</h2>
+ <p class="sub" style="margin-top:4px">Kuis Paxos &amp; Konsensus · Sistem Terdistribusi</p></div>
+ <div class="row" style="margin:16px 0;gap:10px"><div class="stat"><b style="font-size:30px;color:var(--pri)">${pct}</b><small>Skor</small></div><div class="stat"><b style="font-size:30px">${ok}/${QUIZ.length}</b><small>Jawaban benar</small></div></div>
+ <div class="card"><h3 class="h-m">Peta pemahaman</h3><p class="sub" style="font-size:12.5px;margin-bottom:4px">Per topik dari soal yang baru kamu kerjakan</p>
+ ${QUIZ.map((q,i)=>{const g=A[i]===q.a;return `<div class="topic"><b style="font-size:14px">${q.tg}</b>${g?`<span class="chip c-ok">${ic('check')}Kuat</span>`:`<span class="chip c-warn">${ic('alert')}Perlu review</span>`}<div class="bar"><i style="width:${g?100:25}%;background:${g?'var(--teal)':'var(--coral)'}"></i></div></div>`}).join('')}</div>
+ ${weak.length?`<div class="card row" style="margin-top:12px;background:var(--tint);border-color:#D5D9FF;align-items:flex-start"><span style="color:var(--pri)">${ic('spark')}</span><p style="margin:0;font-size:14px"><b>Saran:</b> ulas kartu tentang ${weak.join(', ')} di Flashcards, lalu ulangi kuis besok.</p></div>`:''}`;paint($('#res'))};
+
+/* flashcards */
+const deck=()=>box?CARDS.filter(c=>c.b===box):CARDS;
+const renderCards=()=>{const cnt=[1,2,3,4,5].map(b=>CARDS.filter(c=>c.b===b).length);
+ $('#boxes').innerHTML=cnt.map((n,i)=>`<button class="${box===i+1?'on':''}" data-b="${i+1}" style="height:${40+i*13}px" aria-pressed="${box===i+1}"><span>${n}</span><small>Box ${i+1}</small></button>`).join('');
+ const d=deck();if(!d.length){fi=0}const c=d[fi%Math.max(d.length,1)];
+ $('#cnt').textContent=box?`Box ${box}: ${d.length} kartu`:`Kartu ${fi%d.length+1} dari ${d.length}`;
+ const fl=$('#flip');fl.classList.toggle('f',flipped);
+ if(c){$('#fc-deck').textContent=c.d;$('#fc-box').textContent='Box '+c.b;$('#fc-front').textContent=c.f;$('#fc-back').textContent=c.k;$('#fc-ana').textContent=c.an}else{$('#fc-front').textContent='Belum ada kartu di box ini.'}
+ document.querySelectorAll('#rate button').forEach(b=>b.disabled=!flipped);
+};
+$('#boxes').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;box=box===+b.dataset.b?0:+b.dataset.b;fi=0;flipped=false;renderCards()});
+$('#flip').addEventListener('click',()=>{flipped=!flipped;renderCards()});
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)};
+$('#rate').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;const c=deck()[fi%deck().length];const r=+b.dataset.r;const nb=r===1?1:r===5?5:Math.min(5,c.b+1);
+ toast(r===1?'Kartu kembali ke Box 1, muncul lagi besok.':r===5?'Mantap! Kartu masuk Box 5.':`Bagus! Kartu naik ke Box ${nb}.`);flipped=false;fi++;renderCards()});
+
+/* ask chat */
+const SUG=[['Jelaskan pakai analogi sederhana','Bayangkan rapat kelas: ketua kelas mengusulkan ide (Proposer), teman-teman voting (Acceptor), dan sekretaris mencatat hasil (Learner). Ide sah kalau lebih dari separuh kelas setuju, itulah quorum.'],['Apa yang sering keluar ujian?','Dari slide ini, yang paling mungkin keluar: (1) tiga peran Paxos, (2) syarat quorum N/2 + 1, untuk 5 node berarti 3, (3) kenapa quorum mencegah split-brain.'],['Ringkas dalam 3 poin','1) Paxos menyepakati satu nilai walau ada node crash. 2) Alurnya Proposer → Acceptor (quorum) → Learner. 3) Dua fase: Prepare/Promise lalu Accept/Accepted.']];
+const chat=[['ai','Halo! Aku sudah membaca slide "Paxos & Konsensus Terdistribusi". Tanya saja bagian yang masih membingungkan.']];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const renderChat=()=>{$('#chat').innerHTML=chat.map(([w,t])=>`<div class="msg ${w}">${esc(t)}${w==='ai'?`<button class="say">${ic('volume')}Dengarkan</button>`:''}</div>`).join('');$('#chat').scrollTop=9e9};
+$('#sugg').innerHTML=SUG.map(([q],i)=>`<button data-s="${i}">${q}</button>`).join('');
+const ask=(q,a)=>{chat.push(['me',q]);renderChat();setTimeout(()=>{chat.push(['ai',a]);renderChat()},450)};
+$('#sugg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)ask(...SUG[+b.dataset.s])});
+$('#ask-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#ask-in').value.trim();if(!v)return;$('#ask-in').value='';ask(v,'Pertanyaan bagus! Di prototipe ini jawaban masih contoh; di aplikasi, Gemini menjawab berdasarkan isi slide Paxos yang sedang dibaca.')});
+
+/* scan */
+$('#shutter').addEventListener('click',()=>{$('#found').classList.add('on');paint($('#found'))});
+$('#retake').addEventListener('click',()=>$('#found').classList.remove('on'));
+$('#found-x').addEventListener('click',()=>$('#found').classList.remove('on'));
+$('.src').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.src button').forEach(x=>x.classList.toggle('on',x===b))});
+
+/* login tabs */
+const setTab=t=>{const d=t==='daftar';$('#tab-daftar').setAttribute('aria-pressed',d);$('#tab-masuk').setAttribute('aria-pressed',!d);$('#f-nama').hidden=!d;$('#lg-btn').textContent=d?'Buat akun':'Masuk';$('#lg-title').textContent=d?'Daftar ke StudySnap':'Masuk ke StudySnap'};
+$('#tab-masuk').onclick=()=>setTab('masuk');$('#tab-daftar').onclick=()=>setTab('daftar');
+$('#lg-form').addEventListener('submit',e=>{e.preventDefault();go('home')});
+
+/* profile */
+let model=0;const MODELS=[['Gemini 2.5 Pro','Paling akurat untuk PPT/PDF/Word panjang dan soal analisis.'],['Gemini 2.5 Flash','Cepat dan hemat kuota, cocok untuk foto slide harian.']];
+const renderModels=()=>{$('#models').innerHTML=MODELS.map(([n,d],i)=>`<button class="model" data-m="${i}" aria-pressed="${model===i}"><span class="dot"></span><span><b style="display:block;font-size:15px">${n}${i===0?' <span class="chip c-pri" style="margin-left:4px">Disarankan</span>':''}</b><small style="color:var(--muted);font-size:13px">${d}</small></span></button>`).join('')};
+$('#models').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){model=+b.dataset.m;renderModels()}});
+let pt=null,ps=1500;$('#pomo-b').onclick=()=>{if(pt){clearInterval(pt);pt=null;$('#pomo-b').textContent='Lanjut'}else{$('#pomo-b').textContent='Jeda';pt=setInterval(()=>{ps=Math.max(0,ps-1);$('#pomo').textContent=String(ps/60|0).padStart(2,'0')+':'+String(ps%60).padStart(2,'0')},1000)}};
+
+/* ---------- navigation ---------- */
+const renderNotes=()=>{const el=$('#notes');
+ if(mode!=='proto'){el.innerHTML=`<h2>Arah desain</h2><h3>Ceria, tapi fokus</h3><p class="lead">Identitas diambil dari maskot pinguin: periwinkle, navy, dan kuning bintang. Setiap layar punya satu tindakan utama, teks seluruhnya berbahasa Indonesia, dan status tidak pernah hanya bergantung pada warna.</p>
+ <div class="ba"><section class="aft"><h4>Prinsip</h4><ul><li><b>Satu layar, satu tugas utama.</b> Tombol utama selalu satu.</li><li><b>Hierarki 1-2-3:</b> tindakan, ringkasan, detail.</li><li><b>Satu bahasa:</b> label navigasi dan judul tidak lagi campur Inggris.</li><li><b>Aksesibel:</b> kontras teks ≥ 4.5:1, target sentuh ≥ 44 px, ikon + teks untuk status.</li><li><b>Komponen konsisten:</b> kartu, chip, tombol, progress dipakai ulang di semua layar.</li></ul></section>
+ <section class="bef"><h4>Batasan usulan ini</h4><ul><li>Ini mockup HTML; kode Flutter di <code>lib/</code> tidak diubah.</li><li>Isi diambil dari data demo aplikasi; jawaban AI di chat masih contoh.</li><li>Implementasi bisa bertahap: tema &amp; komponen dulu, lalu per layar.</li></ul></section></div>`;return}
+ const n=N[cur];el.innerHTML=`<h2>Catatan layar</h2><h3>${n.t}</h3><p class="lead">${n.l}</p>
+ <div class="ba"><section class="bef"><h4>Sebelum</h4><ul>${n.b.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="aft"><h4>Sesudah</h4><ul>${n.a.map(x=>`<li>${x}</li>`).join('')}</ul></section></div>
+ <div class="why"><b>Kenapa</b>${n.w}</div><p class="hint">Klik elemen di dalam ponsel untuk berpindah layar, atau pilih dari daftar.</p>`};
+
+function go(id){if(!N[id])id='welcome';cur=id;const base=SHEETS[id]||id;
+ document.querySelectorAll('#scr .screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+base));
+ ['hub','ask'].forEach(k=>$('#sh-'+k).classList.toggle('on',id===k));$('#scrim').classList.toggle('on',!!SHEETS[id]);
+ if(id==='hub')renderHub();if(id==='ask')renderChat();if(id==='result')renderResult();if(id==='quiz')renderQuiz();if(id==='cards')renderCards();
+ if(id!=='scan')$('#found').classList.remove('on');
+ document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===id));
+ paint(document);renderNotes();if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+
+document.addEventListener('click',e=>{
+ if(e.target.closest('#grid')){const m=e.target.closest('[data-mini]');if(m){setMode('proto');go(m.dataset.mini)}return}
+ const c=e.target.closest('[data-close]');if(c||e.target.id==='scrim'){go('home');return}
+ const g=e.target.closest('[data-go]');if(!g)return;
+ if(g.dataset.course)course=g.dataset.course;if(g.dataset.tab)setTab(g.dataset.tab);
+ if(g.hasAttribute('data-reset-quiz')){qi=0;ans=[]}
+ if(g.dataset.go==='cards'){flipped=false}
+ go(g.dataset.go);const b=document.querySelector('#s-'+(SHEETS[g.dataset.go]||g.dataset.go)+' > .body');if(b&&!SHEETS[g.dataset.go])b.scrollTop=0});
+
+/* modes */
+function buildGrid(){const prev=cur,G=$('#grid');G.innerHTML='';
+ SCREENS.forEach(([id,t])=>{if(id==='result')ans=[1,1,2,2,1];go(id);if(id==='scan'){$('#found').classList.add('on')}
+  const ph=document.querySelector('.stage .phone').cloneNode(true);ph.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));ph.setAttribute('aria-hidden','true');ph.inert=true;
+  const b=document.createElement('button');b.className='mini';b.dataset.mini=id;b.innerHTML='<div class="box"></div>';b.firstChild.appendChild(ph);b.append(t);G.appendChild(b)});
+ ans=[];qi=0;go(prev)}
+function setMode(m){mode=m;document.body.className=m==='proto'?'':'m-'+m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));if(m==='grid')buildGrid();renderNotes()}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+/* swatches */
+const SW=[['Periwinkle','#4D59D6','Tombol utama, tautan, progress'],['Navy tinta','#1C2150','Teks judul, kartu balik'],['Kuning bintang','#F6A623','Aksen, streak, sudut kamera'],['Teal','#0B766F','Benar, kuat, siap ujian'],['Oranye bata','#C2410C','Salah, perlu review'],['Violet','#6D4FD8','Aksen mata kuliah'],['Latar','#F5F6FC','Latar aplikasi'],['Tint','#ECEEFF','Tombol kedua, chip']];
+$('#sw').innerHTML=SW.map(([n,h,u])=>`<div><i style="background:${h}"></i><p><b>${n}</b>${h} · ${u}</p></div>`).join('');
+
+renderModels();paint(document);
+go((location.hash||'#welcome').slice(1));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==cur&&N[h])go(h)});
+}
+</script>
+</body>
+</html>
